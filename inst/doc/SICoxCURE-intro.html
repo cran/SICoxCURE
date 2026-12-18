@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Mohamed Yassir Errahmani, Mailis Amico, Ingrid Van Keilegom, Catherine Legrand" />
+
+<meta name="date" content="2026-11-23" />
+
+<title>Introduction to the SICoxCURE Package</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to the SICoxCURE Package</h1>
+<h4 class="author">Mohamed Yassir Errahmani, Mailis Amico, Ingrid Van
+Keilegom, Catherine Legrand</h4>
+<h4 class="date">2026-11-23</h4>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>The <code>SICoxCURE</code> package implements the
+<strong>Single-Index/Cox (SIC) mixture cure model</strong> proposed by
+Amico, Van Keilegom and Legrand (2019, <em>Biometrics</em>,
+<strong>75</strong>, 452–462, <a href="doi:10.1111/biom.12999" class="uri">doi:10.1111/biom.12999</a>).</p>
+<p>In survival analysis, a <strong>mixture cure model</strong> is used
+when a fraction of the population will never experience the event of
+interest – the so-called “cured” fraction. The SIC model writes the
+population survival function as</p>
+<p><span class="math display">\[S(t \mid \mathbf{x}, \mathbf{z}) =
+  1 - p(\mathbf{x}) + p(\mathbf{x})\, S_u(t \mid
+\mathbf{z}),\]</span></p>
+<p>where <span class="math inline">\(p(\mathbf{x}) =
+g(\boldsymbol{\gamma}^\top \mathbf{x})\)</span> is the
+<strong>incidence</strong> (probability of being non-cured), estimated
+nonparametrically via Nadaraya-Watson kernel smoothing, and <span class="math inline">\(S_u(t \mid \mathbf{z})\)</span> is the
+<strong>latency</strong> (survival of non-cured subjects), modeled by a
+Cox proportional hazards model. Estimation is performed by an EM
+algorithm. The bandwidth for the kernel estimator is selected at each EM
+iteration by leave-one-out likelihood cross-validation.</p>
+<p>The main functions exported by the package are listed below.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sic_fit()</code></td>
+<td>Fit the SIC mixture cure model</td>
+</tr>
+<tr class="even">
+<td><code>print()</code></td>
+<td>Print a compact model summary</td>
+</tr>
+<tr class="odd">
+<td><code>summary()</code></td>
+<td>Coefficient table with standard errors and p-values</td>
+</tr>
+<tr class="even">
+<td><code>predict()</code></td>
+<td>Predict incidence, latency or population survival</td>
+</tr>
+<tr class="odd">
+<td><code>bootstrap_se()</code></td>
+<td>Bootstrap standard errors</td>
+</tr>
+<tr class="even">
+<td><code>plot_link()</code></td>
+<td>Plot the estimated link function <span class="math inline">\(\hat{g}\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>plot_survival()</code></td>
+<td>Plot the estimated population survival curves</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+<div id="dataset" class="section level2">
+<h2>Dataset</h2>
+<p>The package includes the dataset <code>sicure_data</code>, a
+simulated clinical dataset designed to illustrate the SIC mixture cure
+model in a realistic setting. It contains 300 observations with the
+following variables.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FAILTIME</code></td>
+<td>Observed follow-up time</td>
+</tr>
+<tr class="even">
+<td><code>FAILCENS</code></td>
+<td>Event indicator (1 = event, 0 = censored)</td>
+</tr>
+<tr class="odd">
+<td><code>TRT</code></td>
+<td>Treatment indicator (0 or 1)</td>
+</tr>
+<tr class="even">
+<td><code>SEX</code></td>
+<td>Sex indicator (0 or 1)</td>
+</tr>
+<tr class="odd">
+<td><code>AGE</code></td>
+<td>Age in years</td>
+</tr>
+</tbody>
+</table>
+<p>The data were generated from a SIC model with a logistic-type link
+function, three incidence covariates (<code>TRT</code>,
+<code>SEX</code>, <code>AGE</code>), one latency covariate
+(<code>TRT</code>), and an exponential censoring distribution. The
+overall event rate is approximately 23% and the estimated cure fraction
+is approximately 19%.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(SICoxCURE)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">data</span>(sicure_data)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">str</span>(sicure_data)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; &#39;data.frame&#39;:    300 obs. of  5 variables:</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;  $ FAILTIME: num  0.702 5.412 0.805 0.847 17.068 ...</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;  $ FAILCENS: int  1 0 0 0 0 1 0 0 0 0 ...</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;  $ TRT     : int  1 1 0 1 0 0 1 0 0 1 ...</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;  $ SEX     : int  0 1 0 0 0 0 0 1 1 1 ...</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;  $ AGE     : num  43 43 53 51 47 49 14 27 56 62 ...</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Sample size       :&quot;</span>, <span class="fu">nrow</span>(sicure_data), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; Sample size       : 300</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Event rate        :&quot;</span>, <span class="fu">round</span>(<span class="fu">mean</span>(sicure_data<span class="sc">$</span>FAILCENS) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>), <span class="st">&quot;%</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; Event rate        : 23.3 %</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Treatment (TRT=1) :&quot;</span>, <span class="fu">sum</span>(sicure_data<span class="sc">$</span>TRT), <span class="st">&quot;subjects</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; Treatment (TRT=1) : 138 subjects</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Female (SEX=1)    :&quot;</span>, <span class="fu">sum</span>(sicure_data<span class="sc">$</span>SEX), <span class="st">&quot;subjects</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; Female (SEX=1)    : 134 subjects</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Age range         :&quot;</span>, <span class="fu">range</span>(sicure_data<span class="sc">$</span>AGE), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; Age range         : 13 84</span></span></code></pre></div>
+<hr />
+</div>
+<div id="fitting-the-sic-model" class="section level2">
+<h2>Fitting the SIC model</h2>
+<p>The model is fitted with <code>sic_fit()</code>. The incidence
+sub-model uses <code>TRT</code>, <code>SEX</code> and <code>AGE</code>
+as covariates (matrix <code>X</code>); the latency sub-model uses
+<code>TRT</code> as covariate (matrix <code>Z</code>). Covariates are
+standardized (<code>standardize_X = TRUE</code>) so that the kernel
+bandwidth is on a comparable scale across covariates.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(sicure_data[, <span class="fu">c</span>(<span class="st">&quot;TRT&quot;</span>, <span class="st">&quot;SEX&quot;</span>, <span class="st">&quot;AGE&quot;</span>)])</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>Z <span class="ot">&lt;-</span> <span class="fu">matrix</span>(sicure_data<span class="sc">$</span>TRT, <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sic_fit</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">Y             =</span> sicure_data<span class="sc">$</span>FAILTIME,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">delta         =</span> sicure_data<span class="sc">$</span>FAILCENS,</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">X             =</span> X,</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">Z             =</span> Z,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">standardize_X =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  <span class="at">h_step        =</span> <span class="fl">0.05</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  <span class="at">verbose       =</span> <span class="dv">1</span><span class="dt">L</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; === Fitting SIC Mixture Cure Model ===</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; Step 1/3: Data validation and preparation...</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; X standardized (centered and scaled): 3 column(s). [Article]</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;   TRT: mean=0.460, sd=0.499 -&gt; after: mean=0, sd=1</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt;   SEX: mean=0.447, sd=0.498 -&gt; after: mean=0, sd=1</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt;   AGE: mean=44.477, sd=12.634 -&gt; after: mean=0, sd=1</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; === Data summary ===</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt;   n=300 (no missing data)</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;   Events=70 (23.3%) | Censored=230</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt;   tau=8.9869 | Plateau=56 (18.7%)</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt;   X [TRT, SEX, AGE] | Z [Z1]</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt;   X standardization: YES [Article]</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; ====================</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; Step 2/3: Initialisation...</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;   [1/2] Initialising incidence (logistic)...</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;   [2/2] Initialising latency (Cox on events only)...</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt;   Initial gamma : [0.973, -0.228, -0.04]</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;   Initial beta  : [-0.124]</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; Step 3/3: EM algorithm...</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; --- Starting EM algorithm ---</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; Convergence criterion : both</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; Bandwidth grid        : [0.05, 5.00] step=0.0500 (100 values)</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt;   |                                                                              |                                                                      |   0%  |                                                                              |=============                                                         |  19%  |                                                                              |========================                                              |  35%  |                                                                              |===============================                                       |  44%  |                                                                              |=================================                                     |  47%  |                                                                              |===================================                                   |  50%  |                                                                              |======================================                                |  55%  |                                                                              |===========================================                           |  61%  |                                                                              |==============================================                        |  65%  |                                                                              |=================================================                     |  70%  |                                                                              |====================================================                  |  75%  |                                                                              |=======================================================               |  79%  |                                                                              |==========================================================            |  83%  |                                                                              |=============================================================         |  87%  |                                                                              |===============================================================       |  90%  |                                                                              |==================================================================    |  94%  |                                                                              |===================================================================== |  99%  |                                                                              |======================================================================| 100%</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; [32mv Model converged successfully at iteration 18 (criterion = 6.60e-06 &lt; tol = 1e-05)[0m</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt;   Final complete log-likelihood : -508.8492</span></span></code></pre></div>
+<p>A compact summary of the fitted model is obtained with
+<code>print()</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">print</span>(fit)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; === SIC Mixture Cure Model ===</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; Call: sic_fit(Y = sicure_data$FAILTIME, delta = sicure_data$FAILCENS, </span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;  Call:     X = X, Z = Z, h_step = 0.05, standardize_X = TRUE, verbose = 1L)</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; n = 300 | events = 70 | kernel = epanechnikov | h = 0.7722</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Convergence: YES in 18 iterations (crit = 6.60e-06)</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; Incidence coefficients (gamma):</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;     TRT     SEX     AGE </span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;  0.9756 -0.2061  0.0753 </span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; Latency coefficients (beta):</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;      Z1 </span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; -0.0563 </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; Use summary() for standard errors and p-values.</span></span></code></pre></div>
+<p><strong>Interpretation of the incidence coefficients</strong> <span class="math inline">\(\hat{\boldsymbol{\gamma}}\)</span>. Under the
+default constraint (<code>gamma1 = 1</code>), the first coefficient is
+fixed to 1 for identifiability and is not a free parameter – its p-value
+is therefore not meaningful and is displayed as <code>---</code>. The
+remaining coefficients <span class="math inline">\(\hat{\gamma}_2\)</span> (<code>SEX</code>) and
+<span class="math inline">\(\hat{\gamma}_3\)</span> (<code>AGE</code>)
+are estimated freely: a positive value indicates that a higher level of
+the covariate is associated with a higher probability of being
+non-cured.</p>
+<p><strong>Interpretation of the latency coefficient</strong> <span class="math inline">\(\hat{\beta}_1\)</span> (<code>TRT</code>). A
+positive value means that treated subjects have a higher hazard (shorter
+survival time) among non-cured subjects; a negative value means they
+survive longer conditional on being non-cured.</p>
+<hr />
+</div>
+<div id="bootstrap-standard-errors-and-coefficient-table" class="section level2">
+<h2>Bootstrap standard errors and coefficient table</h2>
+<p>Standard errors for <span class="math inline">\(\hat{\boldsymbol{\gamma}}\)</span> and <span class="math inline">\(\hat{\boldsymbol{\beta}}\)</span> are obtained by
+bootstrap (Amico et al., 2019, Table 3). <code>bootstrap_se()</code>
+draws <code>B</code> resamples, re-fits the SIC model on each, and
+returns the standard deviation of the bootstrap estimates.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">bootstrap_se</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">fit      =</span> fit,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">B        =</span> <span class="dv">250</span><span class="dt">L</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">parallel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">ncores   =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">seed     =</span> <span class="dv">2019</span><span class="dt">L</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">verbose  =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>)</span></code></pre></div>
+<p>Once standard errors are available, <code>summary()</code> produces
+the full coefficient table:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">summary</span>(fit, <span class="at">se =</span> se)</span></code></pre></div>
+<p>The table shows, for each free coefficient: the estimate, its
+bootstrap standard error, the z-statistic (estimate / standard error),
+and the two-sided p-value based on a normal approximation. The first
+incidence coefficient (<code>TRT</code>, fixed to 1 under
+<code>constraint = &quot;gamma1&quot;</code>) displays <code>---</code> for the
+p-value because inference is not defined for a constrained
+parameter.</p>
+<hr />
+</div>
+<div id="predictions" class="section level2">
+<h2>Predictions</h2>
+<p><code>predict()</code> returns predicted values for training
+observations or for new covariate profiles specified via
+<code>newX</code> and <code>newZ</code>. The argument <code>type</code>
+controls what is returned.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Predict on the first 5 subjects</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">object =</span> fit,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">newX   =</span> X[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ],</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">newZ   =</span> Z[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">type   =</span> <span class="st">&quot;all&quot;</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co"># Estimated probability of being non-cured</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="fu">round</span>(pred<span class="sc">$</span>incidence, <span class="dv">3</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; [1] 0.522 0.480 0.250 0.522 0.246</span></span></code></pre></div>
+<p>A higher <code>incidence</code> value means the subject has a higher
+estimated probability of eventually experiencing the event (i.e., of
+being non-cured). Values close to 0 suggest a subject is likely
+cured.</p>
+<hr />
+</div>
+<div id="graphical-output" class="section level2">
+<h2>Graphical output</h2>
+<div id="estimated-link-function" class="section level3">
+<h3>Estimated link function</h3>
+<p><code>plot_link()</code> displays the estimated nonparametric link
+function <span class="math inline">\(\hat{g}(u)\)</span> as a function
+of the single index <span class="math inline">\(\hat{\boldsymbol{\gamma}}^\top
+\mathbf{x}\)</span>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">plot_link</span>(fit, <span class="at">main =</span> <span class="st">&quot;Estimated link function&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The shape of <span class="math inline">\(\hat{g}\)</span> reveals the
+relationship between the linear combination of covariates and the
+probability of being non-cured. A sigmoid shape is consistent with an
+underlying logistic link.</p>
+</div>
+<div id="estimated-population-survival-curves" class="section level3">
+<h3>Estimated population survival curves</h3>
+<p><code>plot_survival()</code> plots the estimated population survival
+function <span class="math inline">\(\hat{S}(t \mid \mathbf{x},
+\mathbf{z})\)</span> for specified covariate profiles. By default, two
+profiles are shown for <code>Z = 0</code> (untreated) and
+<code>Z = 1</code> (treated).</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">plot_survival</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  fit,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">newZ         =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">ncol =</span> <span class="dv">1</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">group_labels =</span> <span class="fu">c</span>(<span class="st">&quot;TRT = 0 (untreated)&quot;</span>, <span class="st">&quot;TRT = 1 (treated)&quot;</span>),</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">main         =</span> <span class="st">&quot;Estimated population survival by treatment group&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The plateau at which each curve stabilises corresponds to the
+estimated proportion of cured subjects in that group: subjects for whom
+the event will never occur. A lower plateau indicates a higher cure
+fraction.</p>
+<hr />
+</div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Amico M, Van Keilegom I, Legrand C (2019). The single-index/Cox
+mixture cure model. <em>Biometrics</em>, <strong>75</strong>(2),
+452–462. <a href="doi:%5B10.1111/biom.12999" class="uri">doi:[10.1111/biom.12999</a>](<a href="https://doi.org/10.1111/biom.12999" class="uri">https://doi.org/10.1111/biom.12999</a>)</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,238 @@
+---
+title: "Introduction to the SICoxCURE Package"
+author: "Mohamed Yassir Errahmani, Mailis Amico, Ingrid Van Keilegom, Catherine Legrand"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to the SICoxCURE Package}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  fig.width  = 6,
+  fig.height = 4
+)
+```
+
+## Overview
+
+The `SICoxCURE` package implements the **Single-Index/Cox (SIC) mixture
+cure model** proposed by Amico, Van Keilegom and Legrand (2019,
+*Biometrics*, **75**, 452--462, doi:10.1111/biom.12999).
+
+In survival analysis, a **mixture cure model** is used when a fraction of
+the population will never experience the event of interest -- the so-called
+"cured" fraction. The SIC model writes the population survival function as
+
+$$S(t \mid \mathbf{x}, \mathbf{z}) =
+  1 - p(\mathbf{x}) + p(\mathbf{x})\, S_u(t \mid \mathbf{z}),$$
+
+where $p(\mathbf{x}) = g(\boldsymbol{\gamma}^\top \mathbf{x})$ is the
+**incidence** (probability of being non-cured), estimated
+nonparametrically via Nadaraya-Watson kernel smoothing, and
+$S_u(t \mid \mathbf{z})$ is the **latency** (survival of non-cured
+subjects), modeled by a Cox proportional hazards model. Estimation is
+performed by an EM algorithm. The bandwidth for the kernel estimator is
+selected at each EM iteration by leave-one-out likelihood cross-validation.
+
+The main functions exported by the package are listed below.
+
+| Function | Description |
+|---|---|
+| `sic_fit()` | Fit the SIC mixture cure model |
+| `print()` | Print a compact model summary |
+| `summary()` | Coefficient table with standard errors and p-values |
+| `predict()` | Predict incidence, latency or population survival |
+| `bootstrap_se()` | Bootstrap standard errors |
+| `plot_link()` | Plot the estimated link function $\hat{g}$ |
+| `plot_survival()` | Plot the estimated population survival curves |
+
+---
+
+## Dataset
+
+The package includes the dataset `sicure_data`, a simulated clinical
+dataset designed to illustrate the SIC mixture cure model in a realistic
+setting. It contains 300 observations with the following variables.
+
+| Variable | Description |
+|---|---|
+| `FAILTIME` | Observed follow-up time |
+| `FAILCENS` | Event indicator (1 = event, 0 = censored) |
+| `TRT` | Treatment indicator (0 or 1) |
+| `SEX` | Sex indicator (0 or 1) |
+| `AGE` | Age in years |
+
+The data were generated from a SIC model with a logistic-type link
+function, three incidence covariates (`TRT`, `SEX`, `AGE`), one latency
+covariate (`TRT`), and an exponential censoring distribution. The overall
+event rate is approximately 23% and the estimated cure fraction is
+approximately 19%.
+
+```{r data}
+library(SICoxCURE)
+
+data(sicure_data)
+str(sicure_data)
+```
+
+```{r data-summary}
+cat("Sample size       :", nrow(sicure_data), "\n")
+cat("Event rate        :", round(mean(sicure_data$FAILCENS) * 100, 1), "%\n")
+cat("Treatment (TRT=1) :", sum(sicure_data$TRT), "subjects\n")
+cat("Female (SEX=1)    :", sum(sicure_data$SEX), "subjects\n")
+cat("Age range         :", range(sicure_data$AGE), "\n")
+```
+
+---
+
+## Fitting the SIC model
+
+The model is fitted with `sic_fit()`. The incidence sub-model uses
+`TRT`, `SEX` and `AGE` as covariates (matrix `X`); the latency sub-model
+uses `TRT` as covariate (matrix `Z`). Covariates are standardized
+(`standardize_X = TRUE`) so that the kernel bandwidth is on a comparable
+scale across covariates.
+
+```{r fit}
+X <- as.matrix(sicure_data[, c("TRT", "SEX", "AGE")])
+Z <- matrix(sicure_data$TRT, ncol = 1)
+
+fit <- sic_fit(
+  Y             = sicure_data$FAILTIME,
+  delta         = sicure_data$FAILCENS,
+  X             = X,
+  Z             = Z,
+  standardize_X = TRUE,
+  h_step        = 0.05,
+  verbose       = 1L
+)
+```
+
+A compact summary of the fitted model is obtained with `print()`:
+
+```{r print}
+print(fit)
+```
+
+**Interpretation of the incidence coefficients** $\hat{\boldsymbol{\gamma}}$.
+Under the default constraint (`gamma1 = 1`), the first coefficient is fixed
+to 1 for identifiability and is not a free parameter -- its p-value is
+therefore not meaningful and is displayed as `---`. The remaining
+coefficients $\hat{\gamma}_2$ (`SEX`) and $\hat{\gamma}_3$ (`AGE`) are
+estimated freely: a positive value indicates that a higher level of the
+covariate is associated with a higher probability of being non-cured.
+
+**Interpretation of the latency coefficient** $\hat{\beta}_1$ (`TRT`).
+A positive value means that treated subjects have a higher hazard (shorter
+survival time) among non-cured subjects; a negative value means they
+survive longer conditional on being non-cured.
+
+---
+
+## Bootstrap standard errors and coefficient table
+
+Standard errors for $\hat{\boldsymbol{\gamma}}$ and
+$\hat{\boldsymbol{\beta}}$ are obtained by bootstrap (Amico et al., 2019,
+Table 3). `bootstrap_se()` draws `B` resamples, re-fits the SIC model on
+each, and returns the standard deviation of the bootstrap estimates.
+
+```{r bootstrap, eval = FALSE}
+se <- bootstrap_se(
+  fit      = fit,
+  B        = 250L,
+  parallel = TRUE,
+  ncores   = 2L,
+  seed     = 2019L,
+  verbose  = TRUE
+)
+```
+
+Once standard errors are available, `summary()` produces the full
+coefficient table:
+
+```{r summary, eval = FALSE}
+summary(fit, se = se)
+```
+
+The table shows, for each free coefficient: the estimate, its bootstrap
+standard error, the z-statistic (estimate / standard error), and the
+two-sided p-value based on a normal approximation. The first incidence
+coefficient (`TRT`, fixed to 1 under `constraint = "gamma1"`) displays
+`---` for the p-value because inference is not defined for a constrained
+parameter.
+
+---
+
+## Predictions
+
+`predict()` returns predicted values for training observations or for new
+covariate profiles specified via `newX` and `newZ`. The argument `type`
+controls what is returned.
+
+```{r predict}
+# Predict on the first 5 subjects
+pred <- predict(
+  object = fit,
+  newX   = X[1:5, ],
+  newZ   = Z[1:5, , drop = FALSE],
+  type   = "all"
+)
+
+# Estimated probability of being non-cured
+round(pred$incidence, 3)
+```
+
+A higher `incidence` value means the subject has a higher estimated
+probability of eventually experiencing the event (i.e., of being
+non-cured). Values close to 0 suggest a subject is likely cured.
+
+---
+
+## Graphical output
+
+### Estimated link function
+
+`plot_link()` displays the estimated nonparametric link function
+$\hat{g}(u)$ as a function of the single index
+$\hat{\boldsymbol{\gamma}}^\top \mathbf{x}$.
+
+```{r plot-link}
+plot_link(fit, main = "Estimated link function")
+```
+
+The shape of $\hat{g}$ reveals the relationship between the linear
+combination of covariates and the probability of being non-cured. A
+sigmoid shape is consistent with an underlying logistic link.
+
+### Estimated population survival curves
+
+`plot_survival()` plots the estimated population survival function
+$\hat{S}(t \mid \mathbf{x}, \mathbf{z})$ for specified covariate
+profiles. By default, two profiles are shown for `Z = 0` (untreated)
+and `Z = 1` (treated).
+
+```{r plot-survival}
+plot_survival(
+  fit,
+  newZ         = matrix(c(0, 1), nrow = 2, ncol = 1),
+  group_labels = c("TRT = 0 (untreated)", "TRT = 1 (treated)"),
+  main         = "Estimated population survival by treatment group"
+)
+```
+
+The plateau at which each curve stabilises corresponds to the estimated
+proportion of cured subjects in that group: subjects for whom the event
+will never occur. A lower plateau indicates a higher cure fraction.
+
+---
+
+## References
+
+Amico M, Van Keilegom I, Legrand C (2019). The single-index/Cox mixture
+cure model. *Biometrics*, **75**(2), 452--462.
+doi:[10.1111/biom.12999](https://doi.org/10.1111/biom.12999)
